@@ -5,6 +5,9 @@
 # HOME is fixed here and the device files go there.
 
 export HOME=/tmp/home
+# monkeyc is Java, and Java takes its home from the password database, not
+# from $HOME; the worker's user has none there.
+export JAVA_TOOL_OPTIONS="-Duser.home=$HOME"
 CIQ_HOME=$HOME/.Garmin/ConnectIQ
 # Where rules/sdk's tar unpacks: sdk/ (the Connect IQ SDK, its bin/monkeyc)
 # and bin/connect-iq-sdk-manager.
