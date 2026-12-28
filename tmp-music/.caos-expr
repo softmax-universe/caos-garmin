@@ -1,2 +1,0 @@
-KEY=run --base:@=DEEP-DEPS/garmin --worker1:@=make-test-key.sh
-curry --base:@=DEEP-DEPS/app --project:@=project --key=$KEY --name=music
