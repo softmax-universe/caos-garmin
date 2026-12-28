@@ -127,7 +127,11 @@ connect-iq-sdk-manager's browser sign-in (two-step sign-in works) against a
 HOME of its own, so your own `~/.Garmin/ConnectIQ` is untouched. Then it
 writes `data/<name>.txt` (default name `garmin`), the value, with
 `developer-key-base64`, `sdk-manager-token-base64` and, with `--store-curl`,
-`store-curl-base64`, and the spec `<name>`, if absent:
+`store-curl-base64`, and the spec `<name>`, if absent. It grants the secret
+to the tools listed in `READERS` at the top of
+[`login/login.sh`](login/login.sh), for now music-controller's
+`caos/garmin-beta` and `caos/garmin-app` on master; `--reader LOCATOR`
+(repeatable) grants others instead:
 
 ```text
 name=garmin
