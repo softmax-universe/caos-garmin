@@ -224,6 +224,12 @@ def redact(url):
     return re.sub(r"ticket=[^&]+", "ticket=…", url)
 
 
+def next_version(store, dev, store_id):
+    """The store's latest version of the app with its last number plus one, or 1.0.0."""
+    v = latest_version(store.metadata(dev, store_id))
+    return f"{v[0]}.{v[1]}.{v[2] + 1}" if v else "1.0.0"
+
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__.strip())
