@@ -245,6 +245,16 @@ def main(argv):
             print(a.get("appId") or a.get("id"), a.get("localizedAppName") or a.get("name") or "?",
                   ".".join(map(str, v)) if v else "-", "beta" if a.get("betaApp") else "")
         return 0
+    if cmd == "record":
+        if len(args) != 1:
+            raise Fail("usage: ciq_store.py record STORE_ID")
+        store.sign_in()
+        dev, app = store.find(args[0])
+        print("app, as the dashboard lists it:")
+        print(json.dumps(app, indent=1))
+        print("metadata, as the dashboard's edit page reads it:")
+        print(json.dumps(store.metadata(dev, args[0]), indent=1))
+        return 0
     if cmd == "next-version":
         if len(args) != 1:
             raise Fail("usage: ciq_store.py next-version STORE_ID")
