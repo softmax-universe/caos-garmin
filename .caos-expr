@@ -1,6 +1,6 @@
 # The repository's root expression, as caos' own, caos-apple's and
 # caos-android's (caos design/caos-expr.md, "Deep deps"). Any directory here
-# may carry a `DEPS` file naming what it depends on by PATH (`../../images/pebble pebble`), and
+# may carry a `DEPS` file naming what it depends on by PATH (`../../images/garmin garmin`), and
 # evaluating the tree mounts each dependency, deepened and shared by hash,
 # inside the directory that declared it, at `DEEP-DEPS/<name>`.
 #
