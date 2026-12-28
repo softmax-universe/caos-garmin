@@ -132,6 +132,9 @@ build_app() {
     sed -i -E 's/(<iq:application[^>]* id=")[0-9a-fA-F-]+"/\1'"$app_id"'"/' "$manifest"
     grep -q "id=\"$app_id\"" "$manifest" || fail "could not set the app id in $manifest"
   fi
+  if [ -n "${NAME_SUFFIX:-}" ]; then
+    name_suffix "$manifest" "$NAME_SUFFIX"
+  fi
   mark 'fetch+copy project'
 
   local log=/tmp/build.log
