@@ -258,9 +258,21 @@ def main(argv):
         package, store_id = args[0], args[1]
         store.sign_in()
         dev, _ = store.find(store_id)
+        before = latest_version(store.metadata(dev, store_id))
         version = args[2] if len(args) == 3 else next_version(store, dev, store_id)
-        store.upload(dev, store_id, package, version)
+        validated, answer = store.upload(dev, store_id, package, version)
         print(f"Uploaded {os.path.basename(package)} to store app {store_id} as version {version}.")
+        # What Garmin said, and whether the store now lists the version: the version
+        # call can answer 2xx without the version appearing.
+        print("validate answered:", json.dumps(validated)[:1500])
+        print("version answered:", json.dumps(answer)[:3000])
+        after = store.metadata(dev, store_id)
+        listed = latest_version(after)
+        fmt = lambda v: ".".join(map(str, v)) if v else "-"
+        print(f"store's latest version: {fmt(before)} before, {fmt(listed)} after")
+        if listed != tuple(map(int, version.split("."))):
+            print(f"NOT LISTED: the store does not list {version} yet. The app's record now:")
+            print(json.dumps(after)[:6000])
         return 0
     raise Fail(f"Unknown command {cmd}; see --help")
 
