@@ -26,9 +26,14 @@ build_app "$out"
 user=$(secret_field garmin-username)
 pass=$(secret_field garmin-password)
 cookie=$(secret_field store-cookie)
-[ -n "$cookie" ] || { [ -n "$user" ] && [ -n "$pass" ]; } \
-  || fail "no store sign-in: grant this tool a secret with garmin-username= and garmin-password=, or store-cookie= (README.md, \"Secrets\")"
-GARMIN_USERNAME=$user GARMIN_PASSWORD=$pass CIQ_STORE_COOKIE=$cookie \
+curl_b64=$(secret_field store-curl-base64)
+curl_text=
+if [ -n "$curl_b64" ]; then
+  curl_text=$(printf '%s' "$curl_b64" | base64 -d 2>/dev/null) || fail "store-curl-base64 is not base64"
+fi
+[ -n "$curl_text" ] || [ -n "$cookie" ] || { [ -n "$user" ] && [ -n "$pass" ]; } \
+  || fail "no store sign-in: grant this tool a secret with garmin-username= and garmin-password=, or store-curl-base64= or store-cookie= (README.md, \"Secrets\")"
+GARMIN_USERNAME=$user GARMIN_PASSWORD=$pass CIQ_STORE_COOKIE=$cookie CIQ_STORE_CURL=$curl_text \
   CIQ_DEVELOPER_ID=$(secret_field store-developer-id) \
   python3 /cas/args/ciq-store upload "$PACKAGE" "$store_id" ${version:+"$version"} > "$out/upload.txt" \
   || fail "upload failed: $(cat "$out/upload.txt")"
