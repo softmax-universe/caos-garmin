@@ -107,8 +107,6 @@ if [ -n "$dev_key" ]; then
   fi
   fields[developer-key-base64]=$(base64 < "$dev_key" | tr -d '\n')
   echo "developer key: $dev_key"
-elif [ -n "$dev_key_given" ]; then
-  exit 1
 else
   echo "developer key: none found at ~/.Garmin/developer_key.der (pass --developer-key)"
 fi
