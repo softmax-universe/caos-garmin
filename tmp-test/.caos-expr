@@ -2,5 +2,5 @@ KEY=run --base:@=DEEP-DEPS/garmin --worker1:@=DEEP-DEPS/make-test-key.sh
 SDK=run --base:@=DEEP-DEPS/sdk --version=9.3.1 --manager-version=0.8.4
 MPRG=run --base:@=DEEP-DEPS/app --project:@=music --key=$KEY --devices:@=devices965 --device=fr965 --name=music
 MIQ=run --base:@=DEEP-DEPS/app --project:@=music --key=$KEY --devices:@=devices965 --app-id=17b6a010bbcf486fb466cd2619672a0e --name=music-beta
-AGREE=run --base:@=DEEP-DEPS/garmin --worker1:@=agree.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --sdk=$SDK
+AGREE=run --base:@=DEEP-DEPS/garmin --worker1:@=agree.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --sdk=$SDK --manifest:@=music/manifest.xml
 mount --mprg=$MPRG --miq=$MIQ --agree=$AGREE
