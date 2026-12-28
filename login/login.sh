@@ -48,7 +48,6 @@ name=garmin
 readers=()
 session_readers=()
 dev_key=
-dev_key_given=
 skip_device=
 accept=
 store_curl=
@@ -64,8 +63,8 @@ while [ $# -gt 0 ]; do
     --session-reader)
       [ $# -ge 3 ] || { echo "caos-garmin-login: --session-reader needs a session id and a path" >&2; exit 2; }
       session_readers+=("$3 session=$2"); shift 3 ;;
-    --developer-key) need "$1" $#; dev_key=$2; dev_key_given=1; shift 2 ;;
-    --developer-key=*) dev_key=${1#*=}; dev_key_given=1; shift ;;
+    --developer-key) need "$1" $#; dev_key=$2; shift 2 ;;
+    --developer-key=*) dev_key=${1#*=}; shift ;;
     --skip-device-login) skip_device=1; shift ;;
     --accept-agreement) accept=1; shift ;;
     --store-curl) need "$1" $#; store_curl=$2; shift 2 ;;
