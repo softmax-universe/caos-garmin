@@ -10,7 +10,7 @@
 #
 # Because a locator descends through this evaluation, another repo reaches a
 # rule here with its DEEP-DEPS in place:
-#   --base:@@=github:softmax-universe/caos-garmin?rev=<sha>&dir=rules/pbw
+#   --base:@@=github:softmax-universe/caos-garmin?rev=<sha>&dir=rules/app
 #
 # The caos rev is written twice: an expression variable is an object, not
 # text that can be spliced into a locator. Move both together.
