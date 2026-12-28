@@ -24,6 +24,7 @@
     {
       packages = forAll (pkgs: rec {
         login = import ./login { inherit pkgs; };
+        pack-sdk = import ./pack-sdk { inherit pkgs; };
         default = login;
       });
     };
