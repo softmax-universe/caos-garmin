@@ -76,12 +76,7 @@ mkdir -p "$tree"
   echo "Downloading every device's files..."
   connect-iq-sdk-manager device download --download-all
 )
-# 2. The SDK for Linux: anonymous, named in Garmin's list of SDKs.
-base=https://developer.garmin.com/downloads/connect-iq/sdks
-curl -fsSL --retry 3 -o "$work/sdks.json" "$base/sdks.json"
-zip=$(jq -r --arg v "$version" 'map(select(.version == $v and .linux)) | first | .linux // empty' "$work/sdks.json")
-[ -n "$zip" ] || { echo "caos-garmin-pack-sdk: Garmin lists no Linux SDK $version ($base/sdks.json)" >&2; exit 1; }
-echo "SDK: $zip"
+# 2. The SDK for Linux: anonymous.
 curl -fL --retry 3 --progress-bar -o "$work/sdk.zip" "$base/$zip"
 zip_sha=$(sha256sum "$work/sdk.zip" | cut -d' ' -f1)
 unzip -q "$work/sdk.zip" -d "$tree/sdk"
