@@ -1,0 +1,8 @@
+# rules/sdk: one Connect IQ SDK and connect-iq-sdk-manager, downloaded (sdk.sh
+# says how). The one job that downloads tools; the others build against it.
+HELP=<<END
+Download one Connect IQ SDK for Linux (Garmin's anonymous download) and connect-iq-sdk-manager (github.com/lindell/connect-iq-sdk-manager-cli, checksum-verified), which the build rules use to fetch device files. Returns garmin-sdk.tar, at the paths the other rules unpack it to, plus sdk.log. Using the SDK means accepting Garmin's Connect IQ SDK license agreement.
+@param {string} [version] The SDK version (default 9.3.1). Pin one: a cached job keeps whatever it first meant.
+@param {string} [manager-version] The connect-iq-sdk-manager version (default 0.8.4).
+END
+curry --base:@=DEEP-DEPS/garmin --worker1:@=sdk.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --help=$HELP
