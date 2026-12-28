@@ -2,9 +2,10 @@
 # as a new version of an app in the Connect IQ store.
 #
 # Args: what rules/build takes except `device`, plus store-id and optionally
-# version (see .caos-expr's HELP).
+# version and version-in-name (see .caos-expr's HELP).
 #
-# Output: <name>.iq, build.log, timings.txt, upload.txt (the version made).
+# Output: <name>.iq, build.log, timings.txt, sdk-versions.txt, upload.txt
+# (the version made).
 set -euo pipefail
 RULE=publish
 caos get /cas/args/garmin-lib
@@ -16,14 +17,17 @@ store_id=$(arg store-id '')
   || fail "store-id is required: the app's id in the Connect IQ store (a UUID), got '$store_id'"
 version=$(arg version '')
 [ -z "$version" ] || [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version must be X.Y.Z, got '$version'"
+version_in_name=$(arg version-in-name '')
+case $version_in_name in
+  ''|false|no|0) version_in_name= ;;
+  true|yes|1) version_in_name=1 ;;
+  *) fail "version-in-name must be true or false, got '$version_in_name'" ;;
+esac
 [ ! -e /cas/args/device ] || fail "device is not for the store: the store package holds every product in the manifest"
 
-out=/tmp/out
-build_app "$out"
-
-# The store session: a Garmin account (no two-step sign-in), or a dashboard
-# session copied from a browser (the whole Copy-as-cURL request, or just its
-# cookie). Through the environment, never argv.
+# The store session: a dashboard session copied from a browser (the whole
+# Copy-as-cURL request, or just its cookie), or a Garmin account (no
+# two-step sign-in). Through the environment, never argv.
 user=$(secret_field garmin-username)
 pass=$(secret_field garmin-password)
 cookie=$(secret_field store-cookie)
@@ -33,10 +37,27 @@ if [ -n "$curl_b64" ]; then
   curl_text=$(printf '%s' "$curl_b64" | base64 -d 2>/dev/null) || fail "store-curl-base64 is not base64"
 fi
 [ -n "$curl_text" ] || [ -n "$cookie" ] || { [ -n "$user" ] && [ -n "$pass" ]; } \
-  || fail "no store sign-in: grant this tool a secret with garmin-username= and garmin-password=, or store-curl-base64= or store-cookie= (README.md, \"Secrets\")"
-GARMIN_USERNAME=$user GARMIN_PASSWORD=$pass CIQ_STORE_COOKIE=$cookie CIQ_STORE_CURL=$curl_text \
-  CIQ_DEVELOPER_ID=$(secret_field store-developer-id) \
-  python3 /cas/args/ciq-store upload "$PACKAGE" "$store_id" ${version:+"$version"} > "$out/upload.txt" \
+  || fail "no store sign-in: grant this tool a secret with store-curl-base64= or store-cookie=, or garmin-username= and garmin-password= (README.md, \"Secrets\")"
+store() {
+  GARMIN_USERNAME=$user GARMIN_PASSWORD=$pass CIQ_STORE_COOKIE=$cookie CIQ_STORE_CURL=$curl_text \
+    CIQ_DEVELOPER_ID=$(secret_field store-developer-id) \
+    python3 /cas/args/ciq-store "$@"
+}
+
+# The version first, so the build can carry it in the app's name, and a lapsed
+# store session fails before the build rather than after.
+if [ -z "$version" ]; then
+  version=$(store next-version "$store_id") || fail "$version"
+  [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "the store gave no version: $version"
+fi
+if [ -n "$version_in_name" ]; then
+  NAME_SUFFIX=" $version"
+fi
+
+out=/tmp/out
+build_app "$out"
+
+store upload "$PACKAGE" "$store_id" "$version" > "$out/upload.txt" \
   || fail "upload failed: $(cat "$out/upload.txt")"
 cat "$out/upload.txt" >&2
 caos put "$out" /cas/out
