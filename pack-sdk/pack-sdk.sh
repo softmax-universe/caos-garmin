@@ -55,20 +55,7 @@ trap 'rm -rf "$work"' EXIT
 tree=$work/tree
 mkdir -p "$tree"
 
-# 1. The SDK for Linux: anonymous, named in Garmin's list of SDKs.
-base=https://developer.garmin.com/downloads/connect-iq/sdks
-curl -fsSL --retry 3 -o "$work/sdks.json" "$base/sdks.json"
-zip=$(jq -r --arg v "$version" 'map(select(.version == $v and .linux)) | first | .linux // empty' "$work/sdks.json")
-[ -n "$zip" ] || { echo "caos-garmin-pack-sdk: Garmin lists no Linux SDK $version ($base/sdks.json)" >&2; exit 1; }
-echo "SDK: $zip"
-curl -fL --retry 3 --progress-bar -o "$work/sdk.zip" "$base/$zip"
-zip_sha=$(sha256sum "$work/sdk.zip" | cut -d' ' -f1)
-unzip -q "$work/sdk.zip" -d "$tree/sdk"
-rm "$work/sdk.zip"
-[ -e "$tree/sdk/bin/monkeyc" ] || { echo "caos-garmin-pack-sdk: $zip holds no bin/monkeyc" >&2; exit 1; }
-chmod +x "$tree/sdk/bin/"*
-
-# 2. Every device's files, with Garmin's sign-in.
+# 1. Every device's files, with Garmin's sign-in.
 (
   export HOME=$work/home
   mkdir -p "$HOME"
@@ -89,6 +76,19 @@ chmod +x "$tree/sdk/bin/"*
   echo "Downloading every device's files..."
   connect-iq-sdk-manager device download --download-all
 )
+# 2. The SDK for Linux: anonymous, named in Garmin's list of SDKs.
+base=https://developer.garmin.com/downloads/connect-iq/sdks
+curl -fsSL --retry 3 -o "$work/sdks.json" "$base/sdks.json"
+zip=$(jq -r --arg v "$version" 'map(select(.version == $v and .linux)) | first | .linux // empty' "$work/sdks.json")
+[ -n "$zip" ] || { echo "caos-garmin-pack-sdk: Garmin lists no Linux SDK $version ($base/sdks.json)" >&2; exit 1; }
+echo "SDK: $zip"
+curl -fL --retry 3 --progress-bar -o "$work/sdk.zip" "$base/$zip"
+zip_sha=$(sha256sum "$work/sdk.zip" | cut -d' ' -f1)
+unzip -q "$work/sdk.zip" -d "$tree/sdk"
+rm "$work/sdk.zip"
+[ -e "$tree/sdk/bin/monkeyc" ] || { echo "caos-garmin-pack-sdk: $zip holds no bin/monkeyc" >&2; exit 1; }
+chmod +x "$tree/sdk/bin/"*
+
 devices=$work/home/.Garmin/ConnectIQ/Devices
 [ -d "$devices" ] || { echo "caos-garmin-pack-sdk: the download left no Devices directory" >&2; exit 1; }
 mv "$devices" "$tree/Devices"

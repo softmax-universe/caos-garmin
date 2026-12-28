@@ -1,1 +1,0 @@
-run --base:@=img --worker1:@=test.sh

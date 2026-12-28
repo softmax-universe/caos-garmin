@@ -1,0 +1,7 @@
+# sdks/test-fixtures: a stand-in for a packed SDK, for testing the rules
+# without a Garmin account: the Connect IQ SDK 9.3.1 for Linux (downloaded by
+# make.sh, anonymously) and the device files for four products only
+# (devices/: fr265, fr265s and edge540 from ironludi's CI fixtures, fr965
+# made from fr265's). It evaluates to what pack-sdk packs: a tree holding
+# garmin-sdk.tar.xz. Not for apps: their builds use a packed entry.
+run --base:@=DEEP-DEPS/garmin --worker1:@=make.sh --devices:@=devices
