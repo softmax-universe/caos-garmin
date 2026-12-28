@@ -1,6 +1,7 @@
 {
   # images/garmin: the image every rule here runs on. JDK 17 for the Connect
-  # IQ compiler (monkeyc is a shell script around a jar), Python for the store
+  # IQ compiler (monkeyc is a shell script around a jar; the full JDK, since its
+  # resource compiler uses Java2D), Python for the store
   # upload, and the shell tools the rule scripts use. A script worker: /worker
   # runs the `worker1` script a rule curries on.
   #
@@ -21,6 +22,10 @@
 
       # What the SDK's and the SDK manager's prebuilt binaries may link.
       libs = pkgs.lib.makeLibraryPath (with pkgs; [ stdenv.cc.cc.lib zlib ]);
+
+      # monkeyc rasterizes resources (SVG, text) with Java2D, which needs
+      # fontconfig and at least one font, even headless.
+      fonts = pkgs.makeFontsConf { fontDirectories = [ pkgs.dejavu_fonts ]; };
 
       # /lib64/ld-linux-x86-64.so.2, for binaries built for a generic Linux.
       loader = pkgs.runCommand "caos-garmin-loader" { } ''
@@ -55,7 +60,9 @@
           pkgs.cacert
           pkgs.openssl
           pkgs.python3
-          pkgs.jdk17_headless
+          pkgs.jdk17
+          pkgs.fontconfig
+          pkgs.dejavu_fonts
         ];
         # The worker runs as an unprivileged user with HOME under /tmp.
         extraCommands = ''
@@ -64,8 +71,9 @@
         '';
         config.Env = [
           "PATH=/bin"
-          "JAVA_HOME=${pkgs.jdk17_headless.home}"
+          "JAVA_HOME=${pkgs.jdk17.home}"
           "LD_LIBRARY_PATH=${libs}"
+          "FONTCONFIG_FILE=${fonts}"
           "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
           "NIX_SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
         ];
