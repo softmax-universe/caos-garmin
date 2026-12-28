@@ -2,6 +2,7 @@
 
   ciq_store.py upload FILE.iq STORE_ID [X.Y.Z]   default version: the latest, last number + 1
   ciq_store.py next-version STORE_ID            the version upload would choose
+  ciq_store.py record STORE_ID                  the app's record, as the dashboard reads it
   ciq_store.py apps                             the signed-in developer's apps
 
 Garmin has no upload API, so this makes the same calls as the developer dashboard
