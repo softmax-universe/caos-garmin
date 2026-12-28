@@ -138,7 +138,7 @@ name=garmin
 value:@=data/garmin.txt
 # The newest 20 commits of a branch (push again after it moves):
 reader:@@=git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<curry directory>
-# Or whatever is in one caos session, as an agent edits it (--session-reader ID PATH):
+# Or whatever is in one caos session, as an agent edits it (add by hand):
 reader:@=<path to the curry directory in the session> session=<session id>
 ```
 
