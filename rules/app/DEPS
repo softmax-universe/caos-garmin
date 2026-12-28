@@ -1,0 +1,6 @@
+# (format `<path> <name>`) The image, rules/build's script and what the rules
+# share, and rules/sdk itself.
+../../images/garmin garmin
+../build/build.sh build.sh
+../lib/garmin.sh garmin.sh
+../sdk sdk
