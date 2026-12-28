@@ -145,8 +145,8 @@ reader:@=<path to the curry directory in the session> session=<session id>
 The value sits under `data/` because `secrets-push` reads every top-level
 file as a spec. Running it again keeps the fields it did not gather and adds
 new readers to the spec, so `--skip-device-login --store-curl FILE` renews
-only the store session, and `--skip-device-login --session-reader ID PATH`
-only grants another session. `--help` lists the options.
+only the store session, and lines you add to the spec by hand (session
+grants) stay. `--help` lists the options.
 
 Push the directory with `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`,
 and again whenever the branch has moved and you want its new commits to
