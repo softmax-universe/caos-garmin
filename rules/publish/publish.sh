@@ -44,6 +44,16 @@ store() {
     python3 /cas/args/ciq-store "$@"
 }
 
+# status=true: only read the app's record from the store, and build and
+# upload nothing.
+if [ "$(arg status '')" = true ]; then
+  out=/tmp/out
+  mkdir -p "$out"
+  store record "$store_id" > "$out/status.txt" || fail "$(cat "$out/status.txt")"
+  caos put "$out" /cas/out
+  exit 0
+fi
+
 # The version first, so the build can carry it in the app's name, and a lapsed
 # store session fails before the build rather than after.
 if [ -z "$version" ]; then
