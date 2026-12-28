@@ -1,4 +1,5 @@
 set -uo pipefail
 caos get /cas/args/ciq-store
-{ python3 /cas/args/ciq-store --help | head -3; echo "--- no creds"; python3 /cas/args/ciq-store upload x.iq e3d67655-4467-4dab-8376-4c0f32c9ff4f; echo "exit $?"; echo "--- bogus cookie"; CIQ_STORE_COOKIE='x=y' python3 /cas/args/ciq-store apps; echo "exit $?"; } > /tmp/o.txt 2>&1
+C=$(printf '%s\n' "curl 'https://apps.garmin.com/api/ciq-developerservices/developers/0b1c2d3e-0000-4000-8000-000000000001/apps?locale=en_US' \\" "  -H 'accept: application/json' \\" "  -H 'x-garmin-test: 1' \\" "  -b 'session=abc; other=def'")
+{ echo "--- bogus curl"; CIQ_STORE_CURL="$C" python3 /cas/args/ciq-store apps; echo "exit $?"; } > /tmp/o.txt 2>&1
 caos put /tmp/o.txt /cas/out

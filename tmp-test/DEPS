@@ -5,3 +5,4 @@
 ../demos/hello-garmin/make-test-key.sh make-test-key.sh
 ../rules/lib/garmin.sh garmin.sh
 ../rules/lib/ciq_store.py ciq_store.py
+../rules/store store
