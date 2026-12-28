@@ -1,20 +1,15 @@
-# caos-garmin-login: on your own machine, gather what the caos-garmin rules
-# need (README.md, "Secrets") and write it into your caos secrets directory
-# as one secret:
-#   - your developer key (default ~/.Garmin/developer_key.der);
-#   - a Garmin login for device files: connect-iq-sdk-manager's browser
-#     sign-in (two-step sign-in works), kept as its token.json;
+# caos-garmin-login: on your own machine, write the caos secret the
+# caos-garmin rules read (README.md, "Secrets"):
+#   - your developer key (default ~/.Garmin/developer_key.der), which every
+#     build signs with;
 #   - optionally a store session for uploads: a developer dashboard request
 #     copied with Copy as cURL (bash), as music-controller's scripts/ciq-upload
 #     reads it;
-# granted to the tools in READERS, below.
+# granted to the tools in READERS, below. The SDK and device files are not
+# secrets: they are packed once with pack-sdk and pinned by hash (sdks/).
 #
 # Run through the root flake:
 #   nix run github:softmax-universe/caos-garmin#login -- --secrets-dir DIR
-#
-# connect-iq-sdk-manager runs against a HOME of its own, so your own
-# ~/.Garmin/ConnectIQ is untouched and nothing is left behind but the files
-# written to DIR. default.nix supplies the manager and its version.
 
 # The tools the secret is granted to: for now, music-controller's curries of
 # rules/app and rules/store on its master branch (its caos/README.md,
@@ -30,13 +25,13 @@ Usage: caos-garmin-login --secrets-dir DIR [options]
 
 Writes one caos secret for the caos-garmin rules:
   DIR/data/NAME.txt  its value: key=value lines (developer-key-base64,
-                     sdk-manager-token-base64, store-curl-base64)
+                     store-curl-base64)
   DIR/NAME           its spec: name, value:@=, and the readers
 The readers are added to an existing spec and nothing else in it changes,
 so grants you add by hand (e.g. reader:@=PATH session=ID) stay. A field
-this run does not gather is kept from an existing DIR/data/NAME.txt, so run
-it again with only what changed (e.g. --skip-device-login --store-curl FILE
-when the store session lapses). Then push DIR with caos-cli secrets-push.
+this run does not gather is kept from an existing DIR/data/NAME.txt, so
+--store-curl FILE alone renews the store session when it lapses. Then push
+DIR with caos-cli secrets-push.
 
 The readers, unless --reader is given:
 $(printf '  %s\n' "${READERS[@]}")
@@ -47,8 +42,6 @@ $(printf '  %s\n' "${READERS[@]}")
                              git+https://...?ref=...&dir=... locator (repeatable)
   --developer-key FILE       the developer key, RSA in PKCS#8 DER
                              (default ~/.Garmin/developer_key.der, if it exists)
-  --skip-device-login        do not sign in for device files (keep the old token)
-  --accept-agreement         accept Garmin's SDK agreement without asking
   --store-curl FILE          a developer dashboard request saved with Copy as
                              cURL (bash), e.g. music-controller's .ciq-upload/curl.txt
 EOF
@@ -58,8 +51,6 @@ secrets_dir=
 name=garmin
 readers=()
 dev_key=
-skip_device=
-accept=
 store_curl=
 need() { [ "$2" -ge 2 ] || { echo "caos-garmin-login: $1 needs a value" >&2; usage >&2; exit 2; }; }
 while [ $# -gt 0 ]; do
@@ -72,8 +63,6 @@ while [ $# -gt 0 ]; do
     --reader=*) readers+=("${1#*=}"); shift ;;
     --developer-key) need "$1" $#; dev_key=$2; shift 2 ;;
     --developer-key=*) dev_key=${1#*=}; shift ;;
-    --skip-device-login) skip_device=1; shift ;;
-    --accept-agreement) accept=1; shift ;;
     --store-curl) need "$1" $#; store_curl=$2; shift 2 ;;
     --store-curl=*) store_curl=${1#*=}; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -93,9 +82,6 @@ done
 
 value=$secrets_dir/data/$name.txt
 spec=$secrets_dir/$name
-
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
 declare -A fields=()
 
 # 1. The developer key.
@@ -114,35 +100,7 @@ else
   echo "developer key: none found at ~/.Garmin/developer_key.der (pass --developer-key)"
 fi
 
-# 2. Device files: connect-iq-sdk-manager's own sign-in, in a HOME of its own.
-if [ -z "$skip_device" ]; then
-  (
-    export HOME=$work/home
-    mkdir -p "$HOME"
-    view=$(connect-iq-sdk-manager agreement view 2>&1) || { echo "$view" >&2; exit 1; }
-    hash=$(printf '%s\n' "$view" | grep -oE '\b[0-9A-F]{32}\b' | tail -n 1)
-    [ -n "$hash" ] || { echo "$view" >&2; echo "caos-garmin-login: could not read the agreement's hash" >&2; exit 1; }
-    echo
-    echo "Garmin's Connect IQ SDK agreement: https://developer.garmin.com/downloads/connect-iq/sdks/agreement.html"
-    echo "The caos-garmin rules accept it for your account before each device download."
-    if [ -z "$accept" ]; then
-      read -r -p "Accept it? [y/N] " answer
-      [[ $answer == [yY]* ]] || { echo "caos-garmin-login: not accepted; nothing was written" >&2; exit 1; }
-    fi
-    connect-iq-sdk-manager agreement accept --agreement-hash="$hash" >/dev/null
-    echo
-    echo "Sign in to your Garmin account in a browser at the address below."
-    connect-iq-sdk-manager login
-  )
-  token=$work/home/.Garmin/ConnectIQ/token.json
-  [ -s "$token" ] || { echo "caos-garmin-login: the sign-in left no token.json; nothing was written" >&2; exit 1; }
-  jq -e '.refreshToken | length > 0' "$token" >/dev/null \
-    || { echo "caos-garmin-login: the sign-in has no refresh token; nothing was written" >&2; exit 1; }
-  fields[sdk-manager-token-base64]=$(base64 < "$token" | tr -d '\n')
-  echo "device files: signed in; the login lasts until $(jq -r '.refreshTokenExpiresIn' "$token")"
-fi
-
-# 3. The store session.
+# 2. The store session.
 if [ -n "$store_curl" ]; then
   [ -f "$store_curl" ] || { echo "caos-garmin-login: no file $store_curl" >&2; exit 1; }
   if ! grep -q 'apps.garmin.com' "$store_curl" || ! grep -qiE "(-b|--cookie|cookie:)" "$store_curl"; then
@@ -183,7 +141,7 @@ fi
 )
 echo
 echo "wrote $value: $(cut -d= -f1 "$value" | tr '\n' ' ')"
-for f in developer-key-base64 sdk-manager-token-base64 store-curl-base64; do
+for f in developer-key-base64 store-curl-base64; do
   [ -n "${fields[$f]+x}" ] || echo "  without $f"
 done
 
