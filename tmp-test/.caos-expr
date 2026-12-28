@@ -1,0 +1,4 @@
+KEY=run --base:@=DEEP-DEPS/garmin --worker1:@=DEEP-DEPS/make-test-key.sh
+PRG=run --base:@=DEEP-DEPS/app --project:@=project --key=$KEY --devices:@=devices --device=fr265 --name=hello
+IQ=run --base:@=DEEP-DEPS/app --project:@=project --key=$KEY --devices:@=devices --app-id=0123456789abcdef0123456789abcdef --name=hello-beta
+mount --prg=$PRG --iq=$IQ
