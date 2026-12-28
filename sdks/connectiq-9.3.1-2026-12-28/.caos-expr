@@ -1,0 +1,8 @@
+# Connect IQ SDK 9.3.1 for Linux (connectiq-sdk-lin-9.3.1-2026-12-07-7ab200325.zip)
+# and the files of all 181 devices Garmin listed on 2026-12-28, simulator
+# images removed, packed by pack-sdk (sdks/README.md). 194 MB.
+#
+# GARMIN'S LICENSE: the SDK may not be redistributed, so it is never
+# committed. Only its caos hash is, and that resolves only on a caos server it
+# was imported into.
+graft --garmin-sdk.tar.xz:hash=b748f54b96d20ff6b144acc0cc973fabc8b8cdd7

@@ -15,6 +15,7 @@ same hash.
 
 | entry | SDK | devices |
 |---|---|---|
+| [`connectiq-9.3.1-2026-12-28`](connectiq-9.3.1-2026-12-28/.caos-expr) | 9.3.1 | all 181, as of 2026-12-28 (pinned by `rules/app` and `rules/store`) |
 | [`test-fixtures`](test-fixtures/.caos-expr) | 9.3.1 | four, for testing the rules only |
 
 ## Packing and importing

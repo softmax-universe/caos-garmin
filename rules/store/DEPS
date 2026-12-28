@@ -4,4 +4,4 @@
 ../publish/publish.sh publish.sh
 ../lib/garmin.sh garmin.sh
 ../lib/ciq_store.py ciq_store.py
-../../sdks/connectiq-9.3.1 sdk
+../../sdks/connectiq-9.3.1-2026-12-28 sdk

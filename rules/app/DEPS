@@ -3,4 +3,4 @@
 ../../images/garmin garmin
 ../build/build.sh build.sh
 ../lib/garmin.sh garmin.sh
-../../sdks/connectiq-9.3.1 sdk
+../../sdks/connectiq-9.3.1-2026-12-28 sdk
