@@ -52,7 +52,7 @@ install -m 755 "$work/manager/connect-iq-sdk-manager" "$GARMIN_TOOLS/bin/connect
 # Check both run here.
 export PATH="$JAVA_HOME/bin:$PATH"
 run_logged "$log" "$GARMIN_TOOLS/sdk/bin/monkeyc" --version
-run_logged "$log" "$GARMIN_TOOLS/bin/connect-iq-sdk-manager" --version
+run_logged "$log" "$GARMIN_TOOLS/bin/connect-iq-sdk-manager" version
 
 out=/tmp/out
 mkdir -p "$out"
