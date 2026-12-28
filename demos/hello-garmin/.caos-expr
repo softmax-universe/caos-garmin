@@ -1,0 +1,7 @@
+# The demo app as a tool: rules/app with the project and a throwaway
+# developer key (make-test-key.sh) bound. Run it with no arguments for the
+# store package, or with device=fr965 for a .prg. It needs no secret. A
+# real app's key is never passed as `key`: it is granted (README.md,
+# "Secrets").
+KEY=run --base:@=DEEP-DEPS/garmin --worker1:@=make-test-key.sh
+curry --base:@=DEEP-DEPS/app --project:@=project --key=$KEY --name=hello-garmin

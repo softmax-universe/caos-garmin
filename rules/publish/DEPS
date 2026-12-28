@@ -1,0 +1,5 @@
+# (format `<path> <name>`) The image the script runs on, what the rules
+# share, and the store client.
+../../images/garmin garmin
+../lib/garmin.sh garmin.sh
+../lib/ciq_store.py ciq_store.py

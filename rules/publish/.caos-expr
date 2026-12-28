@@ -1,0 +1,20 @@
+# rules/publish: build a Connect IQ app's store package with monkeyc and
+# upload it as a new version of the app in the Connect IQ store (publish.sh
+# says how). A TOOL THAT HOLDS KEYS: the developer key, and the store session
+# that uploads. An app grants them to a one-line curry of rules/store in its
+# own repository (README.md, "Secrets").
+HELP=<<END
+Build a Connect IQ app's store package (<name>.iq, every product in the manifest) with monkeyc against an sdks/ entry, and upload it to the Connect IQ store as a new version of the app store-id names; a beta reaches its testers' watches through the Connect IQ phone app. Returns the .iq, build.log, timings.txt, sdk-versions.txt and upload.txt. Secrets (README.md, "Secrets"): the developer key is developer-key-base64= in a secret granted to the tool. The upload signs in with store-curl-base64= or store-cookie= (a dashboard session copied from a browser), or garmin-username= and garmin-password= (an account without two-step sign-in).
+@param [project] The Connect IQ project: the directory holding the manifest and the .jungle file(s), whole. Required, unless an app's curry of this rule binds it (README.md).
+@param {string} [manifest] The manifest, relative to project (default manifest.xml).
+@param {string} [jungle] The .jungle file(s) for monkeyc -f, relative to project, separated by ; (default monkey.jungle).
+@param {string} [app-id] Build the app under this id instead of the manifest's (32 hex digits), e.g. a store beta, which Garmin requires to have an id of its own.
+@param {string} [name] The package's file name without extension (default app).
+@param [key] The developer key (RSA, PKCS#8 DER) as an ordinary arg instead of a granted secret. Anyone who can read the request can read it: test keys only.
+@param sdk An sdks/ entry: a tree holding garmin-sdk.tar.xz, the Connect IQ SDK and device files packed by pack-sdk (sdks/README.md).
+@param {string} [store-id] The app's id in the Connect IQ store (a UUID, not the manifest's id). Required, unless an app's curry of this rule binds it (README.md).
+@param {string} [version] The version to upload as, X.Y.Z (default: the store's latest with its last number plus one).
+@param {string} [version-in-name] true to append the uploaded version to the app's name, the one the watch shows ("Music 1.0.12"), so the watch says which version it runs. The version is picked before the build.
+@param {string} [status] true to only read the app's record from the store (status.txt), building and uploading nothing.
+END
+curry --base:@=DEEP-DEPS/garmin --worker1:@=publish.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --ciq-store:@=DEEP-DEPS/ciq_store.py --help=$HELP

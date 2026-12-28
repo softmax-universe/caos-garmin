@@ -1,0 +1,18 @@
+# rules/build: build a Connect IQ app with monkeyc, against an sdks/ entry
+# (rules/lib/garmin.sh, build_app, says how). A TOOL THAT HOLDS A KEY:
+# monkeyc signs as it compiles, so the developer key reaches this job. An app
+# grants it to a one-line curry of rules/app in its own repository (README.md,
+# "Secrets").
+HELP=<<END
+Build a Connect IQ app with monkeyc against an sdks/ entry: <name>.prg for one device (device), or the store package <name>.iq for every product in the manifest (no device). Returns the package, build.log, timings.txt and sdk-versions.txt. Secrets (README.md, "Secrets"): the developer key is developer-key-base64= in a secret granted to the tool.
+@param [project] The Connect IQ project: the directory holding the manifest and the .jungle file(s), whole. Required, unless an app's curry of this rule binds it (README.md).
+@param {string} [manifest] The manifest, relative to project (default manifest.xml).
+@param {string} [jungle] The .jungle file(s) for monkeyc -f, relative to project, separated by ; (default monkey.jungle).
+@param {string} [app-id] Build the app under this id instead of the manifest's (32 hex digits), e.g. a store beta, which Garmin requires to have an id of its own.
+@param {string} [name] The package's file name without extension (default app).
+@param [key] The developer key (RSA, PKCS#8 DER) as an ordinary arg instead of a granted secret. Anyone who can read the request can read it: test keys only.
+@param sdk An sdks/ entry: a tree holding garmin-sdk.tar.xz, the Connect IQ SDK and device files packed by pack-sdk (sdks/README.md).
+@param {string} [name-suffix] Text appended to the app's name, the one the watch shows (e.g. " beta"), in the build only: letters, digits, spaces and . _ + -.
+@param {string} [device] Build a .prg for this device (e.g. fr965), to sideload. Without it, build the .iq for the store.
+END
+curry --base:@=DEEP-DEPS/garmin --worker1:@=build.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --help=$HELP

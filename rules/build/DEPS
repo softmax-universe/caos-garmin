@@ -1,0 +1,4 @@
+# (format `<path> <name>`) The image the script runs on, and what the rules
+# share.
+../../images/garmin garmin
+../lib/garmin.sh garmin.sh

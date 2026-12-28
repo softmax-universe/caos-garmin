@@ -1,0 +1,4 @@
+# (format `<path> <name>`) The rule that builds the app, and the image the
+# test key is made on.
+../../rules/app app
+../../images/garmin garmin
