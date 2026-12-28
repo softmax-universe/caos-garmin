@@ -237,16 +237,20 @@ def main(argv):
             print(a.get("appId") or a.get("id"), a.get("localizedAppName") or a.get("name") or "?",
                   ".".join(map(str, v)) if v else "-", "beta" if a.get("betaApp") else "")
         return 0
+    if cmd == "next-version":
+        if len(args) != 1:
+            raise Fail("usage: ciq_store.py next-version STORE_ID")
+        store.sign_in()
+        dev, _ = store.find(args[0])
+        print(next_version(store, dev, args[0]))
+        return 0
     if cmd == "upload":
         if len(args) not in (2, 3) or not args[0].endswith(".iq"):
             raise Fail("usage: ciq_store.py upload FILE.iq STORE_ID [X.Y.Z]")
         package, store_id = args[0], args[1]
         store.sign_in()
         dev, _ = store.find(store_id)
-        version = args[2] if len(args) == 3 else None
-        if not version:
-            v = latest_version(store.metadata(dev, store_id))
-            version = f"{v[0]}.{v[1]}.{v[2] + 1}" if v else "1.0.0"
+        version = args[2] if len(args) == 3 else next_version(store, dev, store_id)
         store.upload(dev, store_id, package, version)
         print(f"Uploaded {os.path.basename(package)} to store app {store_id} as version {version}.")
         return 0
