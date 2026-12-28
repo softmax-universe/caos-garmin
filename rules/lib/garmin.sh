@@ -154,7 +154,9 @@ build_app() {
     sed -i -E 's/(<iq:application[^>]* id=")[0-9a-fA-F-]+"/\1'"$app_id"'"/' "$manifest"
     grep -q "id=\"$app_id\"" "$manifest" || fail "could not set the app id in $manifest"
   fi
-  if [ -n "${NAME_SUFFIX:-}" ]; then
+  # NAME_SUFFIX: set by rules/publish (version-in-name), or the name-suffix arg.
+  [ -n "${NAME_SUFFIX:-}" ] || NAME_SUFFIX=$(arg name-suffix '')
+  if [ -n "$NAME_SUFFIX" ]; then
     name_suffix "$manifest" "$NAME_SUFFIX"
   fi
   mark 'fetch+copy project'
