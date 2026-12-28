@@ -6,7 +6,7 @@
 # It curries the image itself rather than rules/build, because a curry cannot
 # bind rules/build's `help` again, and its help would still ask for `sdk`.
 HELP=<<END
-Build a Connect IQ app with monkeyc against the SDK this caos-garmin commit pins (Connect IQ SDK 9.3.1 and the device files packed with it, sdks/connectiq-9.3.1-SNAPSHOT): <name>.prg for one device (device), or the store package <name>.iq for every product in the manifest (no device). Returns the package, build.log, timings.txt and sdk-versions.txt. Secrets (README.md, "Secrets"): the developer key is developer-key-base64= in a secret granted to the tool. For another SDK, use rules/build.
+Build a Connect IQ app with monkeyc against the SDK this caos-garmin commit pins (for now sdks/test-fixtures, a stand-in with four devices, until a packed SDK is imported): <name>.prg for one device (device), or the store package <name>.iq for every product in the manifest (no device). Returns the package, build.log, timings.txt and sdk-versions.txt. Secrets (README.md, "Secrets"): the developer key is developer-key-base64= in a secret granted to the tool. For another SDK, use rules/build.
 @param [project] The Connect IQ project: the directory holding the manifest and the .jungle file(s), whole. Required, unless an app's curry of this rule binds it (README.md).
 @param {string} [manifest] The manifest, relative to project (default manifest.xml).
 @param {string} [jungle] The .jungle file(s) for monkeyc -f, relative to project, separated by ; (default monkey.jungle).

@@ -3,4 +3,5 @@
 ../../images/garmin garmin
 ../build/build.sh build.sh
 ../lib/garmin.sh garmin.sh
-../../sdks/connectiq-9.3.1-SNAPSHOT sdk
+# UNTIL A PACKED SDK IS IMPORTED (sdks/README.md): the test stand-in.
+../../sdks/test-fixtures sdk
