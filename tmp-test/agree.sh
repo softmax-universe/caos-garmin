@@ -2,6 +2,7 @@ set -euo pipefail
 caos get /cas/args/garmin-lib
 . /cas/args/garmin-lib
 unpack_sdk
+caos get /cas/args/manifest; cp /cas/args/manifest /tmp/m.xml
 view=$("$SDK_MANAGER" agreement view 2>&1)
 echo "$view" > /tmp/view.txt
 hash=$(printf '%s\n' "$view" | grep -oE '\b[0-9A-F]{32}\b' | tail -n 1)
