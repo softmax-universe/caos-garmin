@@ -92,7 +92,7 @@ fetch_devices() {
   view=$("$SDK_MANAGER" agreement view 2>&1) || { echo "$view" >&2; fail "connect-iq-sdk-manager agreement view failed"; }
   hash=$(printf '%s\n' "$view" | grep -oE '\b[0-9A-F]{32}\b' | tail -n 1)
   [ -n "$hash" ] || { echo "$view" >&2; fail "could not read the agreement's hash"; }
-  run_logged "$log" "$SDK_MANAGER" agreement accept --acceptance-hash="$hash"
+  run_logged "$log" "$SDK_MANAGER" agreement accept --agreement-hash="$hash"
   if [ -z "$token" ]; then
     # Credentials through the environment, never argv.
     GARMIN_USERNAME=$user GARMIN_PASSWORD=$pass run_logged "$log" "$SDK_MANAGER" login
