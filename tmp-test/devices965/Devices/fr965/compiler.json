@@ -13,7 +13,7 @@
     {"type": "datafield", "memoryLimit": 262144},
     {"type": "background", "memoryLimit": 65536},
     {"type": "watchApp", "memoryLimit": 786432},
-    {"type": "audioContentProviderApp", "memoryLimit": 786432}
+    {"type": "audioContentProvider", "memoryLimit": 786432}
   ],
   "launcherIcon": {"width": 60, "height": 60},
   "imageFormats": ["png", "jpg"],
