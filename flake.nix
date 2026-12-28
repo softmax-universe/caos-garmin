@@ -5,11 +5,14 @@
   # flake-update tool on this directory, and every image follows. The images
   # read only the lock, so the outputs below re-key nothing.
   #
-  # Its one output is for your own machine: `login` (login/), which gathers
-  # your developer key, a Garmin sign-in and a store session into the caos
-  # secret the rules read (README.md, "Secrets"):
+  # Its outputs are for your own machine:
+  #   pack-sdk (pack-sdk/): packs the Connect IQ SDK and every device's files
+  #     into one tarball for caos, once per SDK (sdks/README.md);
+  #   login (login/): writes the caos secret the rules read, your developer
+  #     key and a store session (README.md, "Secrets").
+  #   nix run github:softmax-universe/caos-garmin#pack-sdk
   #   nix run github:softmax-universe/caos-garmin#login -- --secrets-dir DIR
-  description = "caos-garmin: the nixpkgs pin for every image here, and the login that writes the rules' secret";
+  description = "caos-garmin: the nixpkgs pin for every image here, and the commands that pack the SDK and write the rules' secret";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
