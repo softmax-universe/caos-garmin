@@ -22,7 +22,8 @@ out=/tmp/out
 build_app "$out"
 
 # The store session: a Garmin account (no two-step sign-in), or a dashboard
-# session cookie copied from a browser. Through the environment, never argv.
+# session copied from a browser (the whole Copy-as-cURL request, or just its
+# cookie). Through the environment, never argv.
 user=$(secret_field garmin-username)
 pass=$(secret_field garmin-password)
 cookie=$(secret_field store-cookie)
