@@ -92,6 +92,28 @@ developer_key() {
   chmod 600 "$out"
 }
 
+# name_suffix MANIFEST SUFFIX: append SUFFIX to the app's name, the one the
+# watch shows, in the copy of the project being built: the manifest's
+# `name="@Strings.ID"` string, in every resource file that defines it (the
+# default and each language or device override), or the manifest's literal
+# name.
+name_suffix() {
+  local manifest=$1 suffix=$2 name id f changed=
+  [[ $suffix =~ ^[A-Za-z0-9.\ _+-]+$ ]] || fail "name suffix '$suffix' has characters a name cannot carry here"
+  name=$(grep -oE '<iq:application[^>]* name="[^"]*"' "$manifest" | sed -E 's/.* name="([^"]*)"/\1/')
+  [ -n "$name" ] || fail "$manifest gives the app no name"
+  if [[ $name =~ ^@Strings\.([A-Za-z0-9_]+)$ ]]; then
+    id=${BASH_REMATCH[1]}
+    while IFS= read -r f; do
+      sed -i -E "s|(<string id=\"$id\"[^>]*>)([^<]*)(</string>)|\1\2$suffix\3|" "$f"
+      changed=1
+    done < <(grep -rlE "<string id=\"$id\"" --include='*.xml' . || true)
+    [ -n "$changed" ] || fail "no resource file defines the string $id, the app's name"
+  else
+    sed -i -E "s|(<iq:application[^>]* name=\")([^\"]*)(\")|\1\2$suffix\3|" "$manifest"
+  fi
+}
+
 # build_app OUT: build the `project` arg into OUT (a directory) as
 # <name>.prg (for the `device` arg) or <name>.iq (the store package, every
 # product in the manifest), with build.log and timings.txt. Sets PACKAGE to
