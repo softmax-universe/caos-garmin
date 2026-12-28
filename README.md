@@ -118,7 +118,6 @@ machine:
 ```bash
 nix run github:softmax-universe/caos-garmin#login -- \
   --secrets-dir <your secrets directory> \
-  --reader 'git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<curry directory>' \
   --store-curl <a dashboard request saved with Copy as cURL (bash)>
 ```
 
