@@ -12,6 +12,7 @@ Build a Connect IQ app with monkeyc against an sdks/ entry: <name>.prg for one d
 @param {string} [name] The package's file name without extension (default app).
 @param [key] The developer key (RSA, PKCS#8 DER) as an ordinary arg instead of a granted secret. Anyone who can read the request can read it: test keys only.
 @param sdk An sdks/ entry: a tree holding garmin-sdk.tar.xz, the Connect IQ SDK and device files packed by pack-sdk (sdks/README.md).
+@param {string} [name-suffix] Text appended to the app's name, the one the watch shows (e.g. " beta"), in the build only: letters, digits, spaces and . _ + -.
 @param {string} [device] Build a .prg for this device (e.g. fr965), to sideload. Without it, build the .iq for the store.
 END
 curry --base:@=DEEP-DEPS/garmin --worker1:@=build.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --help=$HELP

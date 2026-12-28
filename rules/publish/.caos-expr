@@ -14,5 +14,6 @@ Build a Connect IQ app's store package (<name>.iq, every product in the manifest
 @param sdk An sdks/ entry: a tree holding garmin-sdk.tar.xz, the Connect IQ SDK and device files packed by pack-sdk (sdks/README.md).
 @param {string} [store-id] The app's id in the Connect IQ store (a UUID, not the manifest's id). Required, unless an app's curry of this rule binds it (README.md).
 @param {string} [version] The version to upload as, X.Y.Z (default: the store's latest with its last number plus one).
+@param {string} [version-in-name] true to append the uploaded version to the app's name, the one the watch shows ("Music 1.0.12"), so the watch says which version it runs. The version is picked before the build.
 END
 curry --base:@=DEEP-DEPS/garmin --worker1:@=publish.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --ciq-store:@=DEEP-DEPS/ciq_store.py --help=$HELP

@@ -13,6 +13,7 @@ Build a Connect IQ app with monkeyc against the SDK this caos-garmin commit pins
 @param {string} [app-id] Build the app under this id instead of the manifest's (32 hex digits), e.g. a store beta, which Garmin requires to have an id of its own.
 @param {string} [name] The package's file name without extension (default app).
 @param [key] The developer key (RSA, PKCS#8 DER) as an ordinary arg instead of a granted secret. Anyone who can read the request can read it: test keys only.
+@param {string} [name-suffix] Text appended to the app's name, the one the watch shows (e.g. " beta"), in the build only: letters, digits, spaces and . _ + -.
 @param {string} [device] Build a .prg for this device (e.g. fr965), to sideload. Without it, build the .iq for the store.
 END
 curry --base:@=DEEP-DEPS/garmin --worker1:@=DEEP-DEPS/build.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --sdk:@=DEEP-DEPS/sdk --help=$HELP
