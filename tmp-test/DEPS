@@ -3,3 +3,4 @@
 ../rules/sdk sdk
 ../images/garmin garmin
 ../demos/hello-garmin/make-test-key.sh make-test-key.sh
+../rules/lib/garmin.sh garmin.sh
