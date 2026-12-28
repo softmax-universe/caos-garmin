@@ -92,7 +92,7 @@ so the fields can live in one secret or several.
 |---|---|---|
 | `developer-key-base64` | every build | your developer key, the RSA key in PKCS#8 DER that every version of an app must be signed with: `base64 -w0 ~/.Garmin/developer_key.der` |
 | `garmin-username`, `garmin-password` | every build; uploads | your Garmin account, for downloading device files with connect-iq-sdk-manager, and for signing in to the store. Works only for an account without two-step sign-in |
-| `sdk-manager-token-base64` | every build | instead of the account, for device files: connect-iq-sdk-manager's `~/.Garmin/ConnectIQ/token.json` after `connect-iq-sdk-manager login` on your own computer (which handles two-step sign-in), `base64 -w0`. It holds a refresh token, which lapses eventually: log in again and push it again |
+| `sdk-manager-token-base64` | every build | instead of the account, for device files: connect-iq-sdk-manager's `token.json` after its browser sign-in (which handles two-step sign-in), `base64 -w0`; `login` (below) writes it. It holds a refresh token, which lapses eventually: run `login` again and push again |
 | `store-curl-base64` | uploads | instead of the account, for the store: a request of the developer dashboard copied from your browser (Uploaded Apps page, developer tools, Network, the `.../developers/<id>/apps` request, Copy as cURL (bash)), `base64 -w0`. Its cookie and headers are replayed. The session lasts about two weeks |
 | `store-cookie` | uploads | like `store-curl-base64`, but only the request's `Cookie` header |
 | `store-developer-id` | uploads | optional: your developer id, if the store does not say who is signed in |
@@ -184,7 +184,9 @@ rev, and runs caos' `deep-deps` over the tree, so any directory can name
 what it depends on in a `DEPS` file and find it at `DEEP-DEPS/<name>`.
 
 The root [`flake.lock`](flake.lock) is the one nixpkgs pin for every image
-here. Move it with `caos-std/flake-update` on this directory.
+here. Move it with `caos-std/flake-update` on this directory. The root
+[`flake.nix`](flake.nix) also has the one package for your own machine,
+`login` ([`login/`](login/login.sh)); the images read only the lock.
 
 ## Not yet
 
