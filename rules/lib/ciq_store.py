@@ -189,9 +189,10 @@ class Store:
         temp = result.get("tempFileId") if isinstance(result, dict) else None
         if not temp:
             raise Fail(f"The store did not accept the package: {summary(answer)}")
-        self.json("POST", f"{API}/developers/{dev}/apps/{store_id}/version?"
-                  + urllib.parse.urlencode({"locale": LOCALE, "juniorAppUpdate": "false"}),
-                  {"tempFileId": temp, "appVersion": version}, expect=(200, 201, 204))
+        answer = self.json("POST", f"{API}/developers/{dev}/apps/{store_id}/version?"
+                           + urllib.parse.urlencode({"locale": LOCALE, "juniorAppUpdate": "false"}),
+                           {"tempFileId": temp, "appVersion": version}, expect=(200, 201, 204))
+        return result, answer
 
 
 def latest_version(app):
