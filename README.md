@@ -110,30 +110,48 @@ tool at another project. The rule that receives the secret runs `monkeyc`
 and the uploader, nothing from your project: a project's files are only
 compiled.
 
+### Writing the secret: `login`
+
+The root flake's `login` ([`login/`](login/login.sh)) writes it on your own
+machine:
+
+```bash
+nix run github:softmax-universe/caos-garmin#login -- \
+  --secrets-dir <your secrets directory> \
+  --reader 'git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<curry directory>' \
+  --store-curl <a dashboard request saved with Copy as cURL (bash)>
+```
+
+It takes your developer key (`~/.Garmin/developer_key.der`, or
+`--developer-key`), asks you to accept Garmin's SDK agreement, and runs
+connect-iq-sdk-manager's browser sign-in (two-step sign-in works) against a
+HOME of its own, so your own `~/.Garmin/ConnectIQ` is untouched. Then it
+writes `data/<name>.txt` (default name `garmin`), the value, with
+`developer-key-base64`, `sdk-manager-token-base64` and, with `--store-curl`,
+`store-curl-base64`, and the spec `<name>`, if absent:
+
 ```text
-# <secrets-dir>/garmin-myapp
-value:@=../<keys-dir>/garmin-myapp.txt
+name=garmin
+value:@=data/garmin.txt
 # The newest 20 commits of a branch (push again after it moves):
 reader:@@=git+https://github.com/<you>/<app>?ref=refs/heads/main&dir=<curry directory>
-# Or whatever is in one caos session, as an agent edits it:
+# Or whatever is in one caos session, as an agent edits it (--session-reader ID PATH):
 reader:@=<path to the curry directory in the session> session=<session id>
 ```
 
-The value file lives OUTSIDE the secrets directory (every file there is a
-secret of its own):
+The value sits under `data/` because `secrets-push` reads every top-level
+file as a spec. Running it again keeps the fields it did not gather and adds
+new readers to the spec, so `--skip-device-login --store-curl FILE` renews
+only the store session, and `--skip-device-login --session-reader ID PATH`
+only grants another session. `--help` lists the options.
 
-```bash
-{
-  echo "developer-key-base64=$(base64 -w0 ~/.Garmin/developer_key.der)"
-  echo "garmin-username=<you@example.com>"
-  echo "garmin-password=<password>"
-} > <keys-dir>/garmin-myapp.txt
-chmod 600 <keys-dir>/garmin-myapp.txt
-```
-
-Push it with `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`,
+Push the directory with `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`,
 and again whenever the branch has moved and you want its new commits to
-build. A secret reaches only requests that present your SecretReaderKey,
+build. The sign-in's refresh token is good until the date `login` prints;
+the rules refresh the short-lived access token from it on each run, but do
+not write the refreshed token back, so if Garmin turns out to retire a
+refresh token once it is used, device downloads stop after the first run:
+then use `garmin-username` and `garmin-password` instead. A secret reaches only requests that present your SecretReaderKey,
 that is, your own sessions. caos-android's README, "Signing", is the same
 scheme for an Android signing key.
 
