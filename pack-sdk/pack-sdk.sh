@@ -55,6 +55,14 @@ trap 'rm -rf "$work"' EXIT
 tree=$work/tree
 mkdir -p "$tree"
 
+# The SDK's zip, named in Garmin's list of SDKs: looked up first, so a wrong
+# --version fails before the sign-in.
+base=https://developer.garmin.com/downloads/connect-iq/sdks
+curl -fsSL --retry 3 -o "$work/sdks.json" "$base/sdks.json"
+zip=$(jq -r --arg v "$version" 'map(select(.version == $v and .linux)) | first | .linux // empty' "$work/sdks.json")
+[ -n "$zip" ] || { echo "caos-garmin-pack-sdk: Garmin lists no Linux SDK $version ($base/sdks.json)" >&2; exit 1; }
+echo "SDK: $zip"
+
 # 1. Every device's files, with Garmin's sign-in.
 (
   export HOME=$work/home
