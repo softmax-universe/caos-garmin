@@ -81,6 +81,8 @@ class Store:
         req.add_header("User-Agent", USER_AGENT)
         opener = self.opener
         if url.startswith(STORE) and self.cookie:
+            for k, v in self.extra.items():
+                req.add_header(k, v)
             req.add_header("Cookie", self.cookie)  # sent exactly as copied
             opener = self.plain
         for k, v in (headers or {}).items():
