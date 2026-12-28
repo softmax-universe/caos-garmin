@@ -10,6 +10,8 @@ scripts/ciq-upload, whose approach is from Traceway's apps/garmin/tools/connecti
 github.com/NxT-Solutions/Traceway).
 
 Signing in, from the environment (never argv):
+  CIQ_STORE_CURL       a dashboard request copied from a browser with Copy as cURL (bash): its
+                       cookie and headers are replayed; or
   CIQ_STORE_COOKIE     a dashboard session's Cookie header, copied from a browser; or
   GARMIN_USERNAME and GARMIN_PASSWORD, for an account without two-step sign-in.
   CIQ_DEVELOPER_ID     optional: the developer id, if the store will not say who is signed in.
