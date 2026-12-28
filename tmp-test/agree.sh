@@ -10,4 +10,5 @@ echo "hash=$hash" >> /tmp/view.txt
 "$SDK_MANAGER" agreement accept --agreement-hash="$hash" >> /tmp/view.txt 2>&1 || echo "accept failed $?" >> /tmp/view.txt
 "$SDK_MANAGER" device download --manifest=/tmp/m.xml >> /tmp/view.txt 2>&1 || echo "download failed $?" >> /tmp/view.txt
 ls -la $CIQ_HOME >> /tmp/view.txt
+"$SDK_MANAGER" login --help >> /tmp/view.txt 2>&1 || true
 caos put /tmp/view.txt /cas/out
