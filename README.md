@@ -8,10 +8,12 @@ a store app, a beta for example, gets it onto the watch with no cable: the
 Connect IQ phone app installs it, and later versions arrive when the watch
 syncs.
 
-The SDK download is one cached job, shared by every app. Building needs
-three things that are yours, held as [caos secrets](#secrets): the developer
-key every build is signed with, a Garmin account (Garmin serves device files
-only to signed-in developers), and, to upload, a store session.
+The Connect IQ SDK and every device's files are packed once, on your own
+machine, into one tarball that caos holds by hash ([`sdks/`](sdks/README.md)),
+as caos-apple holds an Apple SDK. Every build of a caos-garmin commit uses
+the same SDK and device files, and no build signs in to Garmin. What builds
+still need from you is held as [caos secrets](#secrets): the developer key
+every build is signed with and, to upload, a store session.
 
 ## Using the rules from another repository
 
@@ -25,11 +27,11 @@ curry --base:@@=github:softmax-universe/caos-garmin?rev=<sha>&dir=rules/app --pr
 
 That directory is a TOOL: run it, with `device=fr965` for
 `myapp.prg`, or with no arguments for the store package `myapp.iq`. It
-returns the package, `build.log` and `timings.txt`. It is a tool rather than
-a job because it holds your developer key, and a secret reaches only a tool
-that you granted it to and that is run as one (see [Secrets](#secrets)).
-The SDK comes with the caos-garmin commit you pin, so moving to a newer SDK
-is moving that pin.
+returns the package, `build.log`, `timings.txt` and `sdk-versions.txt`
+(what the SDK tarball holds). It is a tool rather than a job because it
+holds your developer key, and a secret reaches only a tool that you granted
+it to and that is run as one (see [Secrets](#secrets)). The SDK comes with
+the caos-garmin commit you pin, so moving to a newer SDK is moving that pin.
 
 To update an app in the store, curry `rules/store` the same way, with the
 app's store id bound:
@@ -45,15 +47,15 @@ caches a run on its inputs, so running it again on the same source does not
 upload again.
 
 [`demos/hello-garmin`](demos/hello-garmin/.caos-expr) is `rules/app` with
-`DEPS` in place of a locator and a throwaway developer key.
+`DEPS` in place of a locator and a throwaway developer key; it needs no
+secret.
 
 ## The rules
 
 | rule | kind | takes | returns |
 |---|---|---|---|
-| [`rules/sdk`](rules/sdk/sdk.sh) | job | `version` (default `9.3.1`), `manager-version` (default `0.8.4`) | `garmin-sdk.tar`: the Connect IQ SDK for Linux and [connect-iq-sdk-manager](https://github.com/lindell/connect-iq-sdk-manager-cli); `sdk.log` |
-| [`rules/build`](rules/build/build.sh) | tool | `project`, `sdk`, and the options below | `<name>.prg` (with `device`) or `<name>.iq`, `build.log`, `timings.txt` |
-| [`rules/publish`](rules/publish/publish.sh) | tool | what `rules/build` takes but `device`, plus `store-id`, `version` | `<name>.iq`, `build.log`, `timings.txt`, `upload.txt` |
+| [`rules/build`](rules/build/build.sh) | tool | `project`, `sdk` (an [`sdks/`](sdks/README.md) entry), and the options below | `<name>.prg` (with `device`) or `<name>.iq`, `build.log`, `timings.txt`, `sdk-versions.txt` |
+| [`rules/publish`](rules/publish/publish.sh) | tool | what `rules/build` takes but `device`, plus `store-id`, `version` | `<name>.iq`, `build.log`, `timings.txt`, `sdk-versions.txt`, `upload.txt` |
 | [`rules/app`](rules/app/.caos-expr) | tool | `rules/build` with `sdk` bound to the pinned SDK | as `rules/build` |
 | [`rules/store`](rules/store/.caos-expr) | tool | `rules/publish` with `sdk` bound to the pinned SDK | as `rules/publish` |
 
@@ -67,19 +69,18 @@ The build options:
 - `name` (default `app`): the package's file name.
 - `device`: build a `.prg` for this device. Without it, the build is the
   store package for every product in the manifest (`monkeyc -e -r`).
-- `key` and `devices`: the developer key and the device files as ordinary
-  arguments instead of secrets. Anyone who can read a request can read its
-  arguments, so `key` is for test keys only. `devices` is a tree holding
-  `Devices/<device>/`, as `~/.Garmin/ConnectIQ` does.
+- `key`: the developer key as an ordinary argument instead of a secret.
+  Anyone who can read a request can read its arguments, so it is for test
+  keys only.
 
-`rules/sdk` downloads the SDK anonymously from Garmin (its list is
-`developer.garmin.com/downloads/connect-iq/sdks/sdks.json`) and
-connect-iq-sdk-manager from its GitHub release, checked against the
-release's `checksums.txt`. Pin both versions. Using the SDK means accepting
-Garmin's [Connect IQ SDK license agreement](https://developer.garmin.com/downloads/connect-iq/sdks/agreement.html).
+A product or device the SDK tarball has no files for fails the build with
+its name: a watch newer than the packing needs a new one
+([`sdks/README.md`](sdks/README.md)). Using the SDK means accepting Garmin's
+[Connect IQ SDK license agreement](https://developer.garmin.com/downloads/connect-iq/sdks/agreement.html),
+which `pack-sdk` asks you to.
 
-A warm build takes about 10 seconds: unpacking the SDK, fetching the device
-files and about two seconds of `monkeyc`.
+A warm build takes a few seconds: unpacking the SDK tarball and about two
+seconds of `monkeyc`.
 
 ## Secrets
 
@@ -91,15 +92,10 @@ so the fields can live in one secret or several.
 | field | used by | what |
 |---|---|---|
 | `developer-key-base64` | every build | your developer key, the RSA key in PKCS#8 DER that every version of an app must be signed with: `base64 -w0 ~/.Garmin/developer_key.der` |
-| `garmin-username`, `garmin-password` | every build; uploads | your Garmin account, for downloading device files with connect-iq-sdk-manager, and for signing in to the store. Works only for an account without two-step sign-in |
-| `sdk-manager-token-base64` | every build | instead of the account, for device files: connect-iq-sdk-manager's `token.json` after its browser sign-in (which handles two-step sign-in), `base64 -w0`; `login` (below) writes it. It holds a refresh token, which lapses eventually: run `login` again and push again |
-| `store-curl-base64` | uploads | instead of the account, for the store: a request of the developer dashboard copied from your browser (Uploaded Apps page, developer tools, Network, the `.../developers/<id>/apps` request, Copy as cURL (bash)), `base64 -w0`. Its cookie and headers are replayed. The session lasts about two weeks |
+| `store-curl-base64` | uploads | a request of the developer dashboard copied from your browser (Uploaded Apps page, developer tools, Network, the `.../developers/<id>/apps` request, Copy as cURL (bash)), `base64 -w0`. Its cookie and headers are replayed. The session lasts about two weeks |
 | `store-cookie` | uploads | like `store-curl-base64`, but only the request's `Cookie` header |
+| `garmin-username`, `garmin-password` | uploads | instead of a copied session: your Garmin account. Works only for an account without two-step sign-in |
 | `store-developer-id` | uploads | optional: your developer id, if the store does not say who is signed in |
-
-Before downloading device files the rules accept Garmin's current SDK
-agreement for the account (connect-iq-sdk-manager's `agreement accept`),
-as `connect-iq-sdk-manager` asks you to on your own computer.
 
 **What you grant.** Not a rule here, but the one-line directory in your
 app's repository that curries it with your project bound (above). Its
@@ -122,14 +118,10 @@ nix run github:softmax-universe/caos-garmin#login -- \
 ```
 
 It takes your developer key (`~/.Garmin/developer_key.der`, or
-`--developer-key`), asks you to accept Garmin's SDK agreement, and runs
-connect-iq-sdk-manager's browser sign-in (two-step sign-in works) against a
-HOME of its own, so your own `~/.Garmin/ConnectIQ` is untouched. Then it
-writes `data/<name>.txt` (default name `garmin`), the value, with
-`developer-key-base64`, `sdk-manager-token-base64` and, with `--store-curl`,
-`store-curl-base64`, and the spec `<name>`, if absent. It grants the secret
-to the tools listed in `READERS` at the top of
-[`login/login.sh`](login/login.sh), for now music-controller's
+`--developer-key`) and, with `--store-curl`, the store session, and writes
+`data/<name>.txt` (default name `garmin`), the value, and the spec `<name>`,
+if absent. It grants the secret to the tools listed in `READERS` at the top
+of [`login/login.sh`](login/login.sh), for now music-controller's
 `caos/garmin-beta` and `caos/garmin-app` on master; `--reader LOCATOR`
 (repeatable) grants others instead:
 
@@ -144,31 +136,28 @@ reader:@=<path to the curry directory in the session> session=<session id>
 
 The value sits under `data/` because `secrets-push` reads every top-level
 file as a spec. Running it again keeps the fields it did not gather and adds
-new readers to the spec, so `--skip-device-login --store-curl FILE` renews
-only the store session, and lines you add to the spec by hand (session
-grants) stay. `--help` lists the options.
+missing readers to the spec, so `--store-curl FILE` alone renews the store
+session, and lines you add to the spec by hand (session grants) stay.
+`--help` lists the options.
 
 Push the directory with `caos-cli secrets-push --dir=<secrets-dir> --server=<server>`,
 and again whenever the branch has moved and you want its new commits to
-build. The sign-in's refresh token is good until the date `login` prints;
-the rules refresh the short-lived access token from it on each run, but do
-not write the refreshed token back, so if Garmin turns out to retire a
-refresh token once it is used, device downloads stop after the first run:
-then use `garmin-username` and `garmin-password` instead. A secret reaches only requests that present your SecretReaderKey,
+build. A secret reaches only requests that present your SecretReaderKey,
 that is, your own sessions. caos-android's README, "Signing", is the same
 scheme for an Android signing key.
 
 Without a grant that covers the version you run, a build fails with "no
-developer key" or "no device files", and an upload with "no store sign-in".
+developer key", and an upload with "no store sign-in".
 
 ## What the image holds
 
 [`images/garmin`](images/garmin/flake.nix): JDK 17 (the full one: the
 resource compiler rasterizes images with Java2D, which needs fontconfig and a
-font, here DejaVu), Python for the store client, curl, unzip, and the `/lib64`
-loader for the prebuilt binaries that come with the SDK. The rules point
-Java's `user.home` at the job's `HOME`, where `monkeyc` looks for
-`.Garmin/ConnectIQ/Devices`.
+font, here DejaVu), Python for the store client, xz and tar for the SDK
+tarball, and the `/lib64` loader for the prebuilt binaries that come with the
+SDK. The rules point Java's `user.home` at the job's `HOME`, where `monkeyc`
+looks for `.Garmin/ConnectIQ/Devices`, and link the tarball's `Devices/`
+there.
 
 ## The store client
 
@@ -188,15 +177,15 @@ what it depends on in a `DEPS` file and find it at `DEEP-DEPS/<name>`.
 
 The root [`flake.lock`](flake.lock) is the one nixpkgs pin for every image
 here. Move it with `caos-std/flake-update` on this directory. The root
-[`flake.nix`](flake.nix) also has the one package for your own machine,
-`login` ([`login/`](login/login.sh)); the images read only the lock.
+[`flake.nix`](flake.nix) also has the two packages for your own machine,
+`pack-sdk` ([`pack-sdk/`](pack-sdk/pack-sdk.sh)) and `login`
+([`login/`](login/login.sh)); the images read only the lock.
 
 ## Not yet
 
 - The simulator, and screenshots: it is a GTK/WebKit program that needs a
   display.
-- Fonts for the simulator (`connect-iq-sdk-manager device download
-  --include-fonts`): `monkeyc` needs only each device's `compiler.json`.
+- Fonts for the simulator: `monkeyc` reads only each device's files.
 - Barrels (Monkey C libraries) from outside the project.
 - Uploading a new app: the first upload, which creates the app and its store
   id, is done on the developer dashboard by hand.
