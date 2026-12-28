@@ -69,6 +69,11 @@ The build options:
 - `name` (default `app`): the package's file name.
 - `device`: build a `.prg` for this device. Without it, the build is the
   store package for every product in the manifest (`monkeyc -e -r`).
+- `name-suffix`: text appended to the app's name, the one the watch shows,
+  in the build only.
+- `version-in-name` (`rules/publish`, `rules/store`): `true` appends the
+  version being uploaded to the app's name, so the watch says which version
+  it runs. The version is asked of the store before the build.
 - `key`: the developer key as an ordinary argument instead of a secret.
   Anyone who can read a request can read its arguments, so it is for test
   keys only.

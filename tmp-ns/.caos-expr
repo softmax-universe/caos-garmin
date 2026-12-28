@@ -1,4 +1,0 @@
-KEY=run --base:@=DEEP-DEPS/garmin --worker1:@=make-test-key.sh
-IQ=run --base:@=DEEP-DEPS/app --project:@=project --key=$KEY --name=t --name-suffix=-9.9.9
-PRG=run --base:@=DEEP-DEPS/app --project:@=project --key=$KEY --name=t --name-suffix=-9.9.9 --device=fr965
-run --base:@=DEEP-DEPS/garmin --worker1:@=check.sh --iq=$IQ --prg=$PRG
