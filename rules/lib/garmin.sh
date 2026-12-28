@@ -2,15 +2,15 @@
 # each rule as the `garmin-lib` arg (see each .caos-expr).
 #
 # The Connect IQ tools look for device files under ~/.Garmin/ConnectIQ, so
-# HOME is fixed here and the device files go there.
+# HOME is fixed here and the sdk's device files are linked there.
 
 export HOME=/tmp/home
 # monkeyc is Java, and Java takes its home from the password database, not
 # from $HOME; the worker's user has none there.
 export JAVA_TOOL_OPTIONS="-Duser.home=$HOME -Djava.awt.headless=true"
 CIQ_HOME=$HOME/.Garmin/ConnectIQ
-# Where rules/sdk's tar unpacks: sdk/ (the Connect IQ SDK, its bin/monkeyc)
-# and bin/connect-iq-sdk-manager.
+# Where the sdk unpacks: sdk/ (the Connect IQ SDK, its bin/monkeyc), Devices/
+# and versions.txt.
 GARMIN_TOOLS=/tmp/garmin
 mkdir -p "$HOME" "$CIQ_HOME"
 
@@ -47,57 +47,33 @@ secret_field() {
   done
 }
 
-# unpack_sdk: rules/sdk's output (the `sdk` arg) at $GARMIN_TOOLS.
+# unpack_sdk: the `sdk` arg, an sdks/ entry (a tree holding garmin-sdk.tar.xz,
+# packed by pack-sdk: sdk/, Devices/, versions.txt), unpacked at
+# $GARMIN_TOOLS, with its device files where monkeyc looks for them. One
+# blob, unpacked here: fetching thousands of files from caos one by one is
+# slow.
 unpack_sdk() {
-  [ -e /cas/args/sdk ] || fail "sdk is required: rules/sdk's output"
+  [ -e /cas/args/sdk ] || fail "sdk is required: an sdks/ entry (sdks/README.md)"
   caos get -r /cas/args/sdk || fail "fetching sdk failed"
+  [ -f /cas/args/sdk/garmin-sdk.tar.xz ] || fail "sdk must be a tree holding garmin-sdk.tar.xz (sdks/README.md)"
   mkdir -p "$GARMIN_TOOLS"
-  tar -xf /cas/args/sdk/garmin-sdk.tar -C "$GARMIN_TOOLS"
+  tar -xJf /cas/args/sdk/garmin-sdk.tar.xz -C "$GARMIN_TOOLS" || fail "unpacking garmin-sdk.tar.xz failed"
   MONKEYC=$GARMIN_TOOLS/sdk/bin/monkeyc
-  SDK_MANAGER=$GARMIN_TOOLS/bin/connect-iq-sdk-manager
-  [ -x "$MONKEYC" ] || fail "the sdk holds no bin/monkeyc"
+  [ -x "$MONKEYC" ] || fail "the sdk holds no sdk/bin/monkeyc"
+  [ -d "$GARMIN_TOOLS/Devices" ] || fail "the sdk holds no Devices/"
+  ln -sfn "$GARMIN_TOOLS/Devices" "$CIQ_HOME/Devices"
   export PATH="$JAVA_HOME/bin:$PATH"
 }
 
-# fetch_devices MANIFEST LOG: the device files for every product MANIFEST
-# names, at $CIQ_HOME/Devices. From the `devices` arg when it is bound (a
-# tree holding Devices/, and Fonts/ if wanted, as in ~/.Garmin/ConnectIQ);
-# otherwise downloaded from Garmin with connect-iq-sdk-manager, which needs a
-# Garmin account: `garmin-username=` and `garmin-password=` in a granted
-# secret, or `sdk-manager-token-base64=` (the manager's token.json from a
-# login elsewhere, for an account with two-step sign-in).
-fetch_devices() {
-  local manifest=$1 log=$2
-  if [ -e /cas/args/devices ]; then
-    caos get -r /cas/args/devices || fail "fetching devices failed"
-    [ -d /cas/args/devices/Devices ] || fail "devices must be a tree holding Devices/ (as ~/.Garmin/ConnectIQ does)"
-    cp -rL /cas/args/devices/. "$CIQ_HOME/"
-    chmod -R u+w "$CIQ_HOME"
-    return 0
-  fi
-  local token user pass
-  token=$(secret_field sdk-manager-token-base64)
-  user=$(secret_field garmin-username)
-  pass=$(secret_field garmin-password)
-  if [ -n "$token" ]; then
-    printf '%s' "$token" | base64 -d > "$CIQ_HOME/token.json" 2>/dev/null || fail "sdk-manager-token-base64 is not base64"
-    chmod 600 "$CIQ_HOME/token.json"
-  elif [ -z "$user" ] || [ -z "$pass" ]; then
-    fail "no device files: grant this tool a secret with garmin-username= and garmin-password= (or sdk-manager-token-base64=), or pass the device files as \`devices\` (README.md, \"Secrets\")"
-  fi
-  # Garmin's SDK agreement: the manager wants its current hash accepted
-  # before it signs in. Accepting it here is accepting it for the account
-  # owner, who granted the secret (README.md).
-  local view hash
-  view=$("$SDK_MANAGER" agreement view 2>&1) || { echo "$view" >&2; fail "connect-iq-sdk-manager agreement view failed"; }
-  hash=$(printf '%s\n' "$view" | grep -oE '\b[0-9A-F]{32}\b' | tail -n 1)
-  [ -n "$hash" ] || { echo "$view" >&2; fail "could not read the agreement's hash"; }
-  run_logged "$log" "$SDK_MANAGER" agreement accept --agreement-hash="$hash"
-  if [ -z "$token" ]; then
-    # Credentials through the environment, never argv.
-    GARMIN_USERNAME=$user GARMIN_PASSWORD=$pass run_logged "$log" "$SDK_MANAGER" login
-  fi
-  run_logged "$log" "$SDK_MANAGER" device download --manifest="$manifest"
+# check_devices MANIFEST [DEVICE]: every product MANIFEST names, and DEVICE,
+# has device files in the sdk, so a missing one fails with its name rather
+# than deep in monkeyc.
+check_devices() {
+  local manifest=$1 device=${2:-} d missing=()
+  for d in $(grep -oE '<iq:product[^>]*id="[^"]+"' "$manifest" | sed -E 's/.*id="([^"]+)"/\1/') $device; do
+    [ -f "$CIQ_HOME/Devices/$d/compiler.json" ] || missing+=("$d")
+  done
+  [ ${#missing[@]} -eq 0 ] || fail "the sdk has no device files for: ${missing[*]} (newer than the sdk? pack a new one: sdks/README.md)"
 }
 
 # developer_key FILE: the developer key (an RSA key, PKCS#8 DER) at FILE:
@@ -127,6 +103,7 @@ build_app() {
 
   unpack_sdk
   mark 'unpack sdk'
+  cp "$GARMIN_TOOLS/versions.txt" /tmp/versions.txt 2>/dev/null || true
 
   [ -e /cas/args/project ] || fail "project is required: the directory holding the manifest and the .jungle"
   caos get -r /cas/args/project || fail "fetching project failed"
@@ -158,8 +135,8 @@ build_app() {
   mark 'fetch+copy project'
 
   local log=/tmp/build.log
-  fetch_devices "$proj/$manifest" "$log"
-  mark 'device files'
+  check_devices "$proj/$manifest" "$device"
+  mark 'check devices'
 
   local key=/tmp/keys/developer_key.der
   mkdir -p /tmp/keys
@@ -182,4 +159,5 @@ build_app() {
   find "$out" -mindepth 1 ! -name "$(basename "$PACKAGE")" -exec rm -rf {} +
   cp "$log" "$out/build.log"
   cp "$timings" "$out/timings.txt"
+  [ ! -f /tmp/versions.txt ] || cp /tmp/versions.txt "$out/sdk-versions.txt"
 }
