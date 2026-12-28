@@ -160,8 +160,8 @@ fi
 if [ -f "$value" ]; then
   while IFS= read -r line; do
     k=${line%%=*}
-    [ -n "$k" ] && [ "$k" != "$line" ] || continue
-    [ -n "${fields[$k]+x}" ] || fields[$k]=${line#*=}
+    if [ -z "$k" ] || [ "$k" = "$line" ]; then continue; fi
+    if [ -z "${fields[$k]+x}" ]; then fields[$k]=${line#*=}; fi
   done < "$value"
 fi
 if [ ${#fields[@]} -eq 0 ]; then
