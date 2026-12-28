@@ -116,7 +116,8 @@ class Store:
             return
         user, pw = os.environ.get("GARMIN_USERNAME"), os.environ.get("GARMIN_PASSWORD")
         if not (user and pw):
-            raise Fail("No store sign-in: set CIQ_STORE_COOKIE, or GARMIN_USERNAME and GARMIN_PASSWORD.")
+            raise Fail("No store sign-in: set CIQ_STORE_CURL or CIQ_STORE_COOKIE, or GARMIN_USERNAME and"
+                       " GARMIN_PASSWORD.")
         url = "https://sso.garmin.com/sso/signin?" + urllib.parse.urlencode(
             {"service": SERVICE, "clientId": "APPS_LIBRARY", "embedWidget": "true"})
         _, page = self.request("GET", url)
