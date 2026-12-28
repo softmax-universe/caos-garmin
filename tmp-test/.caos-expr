@@ -1,2 +1,0 @@
-STORE=run --base:@=DEEP-DEPS/garmin --worker1:@=store.sh --ciq-store:@=DEEP-DEPS/ciq_store.py
-mount --store=$STORE

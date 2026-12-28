@@ -1,3 +1,0 @@
-project.manifest = manifest.xml
-# Normal builds leave out the (:demo) sample state; monkey-demo.jungle swaps it in.
-base.excludeAnnotations = demo
