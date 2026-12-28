@@ -43,6 +43,38 @@ class Store:
         self.plain = urllib.request.build_opener()
         self.cookie = os.environ.get("CIQ_STORE_COOKIE") or None
         self.developer = os.environ.get("CIQ_DEVELOPER_ID") or None
+        self.extra = {}
+        if os.environ.get("CIQ_STORE_CURL"):
+            self.from_curl(os.environ["CIQ_STORE_CURL"])
+
+    def from_curl(self, text):
+        """A dashboard request copied from a browser ("Copy as cURL (bash)"): its cookie and headers."""
+        text = text.replace("\\\n", " ")
+        headers, cookie = {}, None
+        for flag, dollar, a, b in re.findall(r"(-H|--header|-b|--cookie)\s+(?:(\$?)'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", text):
+            value = a or b
+            if dollar:  # bash $'...': backslash escapes
+                value = value.encode("latin-1", "backslashreplace").decode("unicode_escape")
+            elif a:      # '...': only \' can occur, as '\''
+                value = value.replace("'\\''", "'")
+            if flag in ("-b", "--cookie"):
+                cookie = value
+            elif ":" in value:
+                name, _, v = value.partition(":")
+                if name.strip().lower() == "cookie":
+                    cookie = v.strip()
+                else:
+                    headers[name.strip()] = v.strip()
+        if not cookie:
+            raise Fail("The copied request has no cookie: copy a request to apps.garmin.com with Copy as cURL (bash).")
+        self.cookie = cookie
+        # Never replayed: they describe the browser's own request, or would break ours.
+        skip = {"cookie", "content-type", "content-length", "accept-encoding", "host", "connection",
+                "priority", "sentry-trace", "baggage", "accept"}
+        self.extra = {k: v for k, v in headers.items() if k.lower() not in skip}
+        dev = re.search(r"/developers/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", text)
+        if dev and not self.developer:
+            self.developer = dev.group(1)
 
     def request(self, method, url, data=None, headers=None, expect=(200,)):
         req = urllib.request.Request(url, data=data, method=method)
