@@ -8,7 +8,7 @@
   # Its one output is for your own machine: `login` (login/), which gathers
   # your developer key, a Garmin sign-in and a store session into the caos
   # secret the rules read (README.md, "Secrets"):
-  #   nix run github:softmax-universe/caos-garmin#login -- --secrets-dir DIR --reader LOCATOR
+  #   nix run github:softmax-universe/caos-garmin#login -- --secrets-dir DIR
   description = "caos-garmin: the nixpkgs pin for every image here, and the login that writes the rules' secret";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
