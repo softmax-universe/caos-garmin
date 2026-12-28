@@ -2,9 +2,10 @@
 # build_app, says how).
 #
 # Args: project, sdk, and optionally manifest, jungle, app-id, device, name,
-# key, devices (see .caos-expr's HELP).
+# key (see .caos-expr's HELP).
 #
-# Output: <name>.prg (with `device`) or <name>.iq, build.log, timings.txt.
+# Output: <name>.prg (with `device`) or <name>.iq, build.log, timings.txt,
+# sdk-versions.txt.
 set -euo pipefail
 RULE=build
 caos get /cas/args/garmin-lib

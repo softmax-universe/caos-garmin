@@ -1,21 +1,18 @@
 # rules/app: rules/build's script with `sdk` bound to this repository's
-# pinned SDK, so a caller passes only its project and gets the SDK with the
-# caos-garmin commit it pins. The SDK job's inputs are only these versions,
-# so every app that uses this rule shares one cached download. For another
-# SDK, use rules/sdk and rules/build yourself.
+# pinned sdks/ entry, so a caller passes only its project and gets the SDK
+# and device files with the caos-garmin commit it pins. For another SDK,
+# use rules/build yourself with another sdks/ entry.
 #
 # It curries the image itself rather than rules/build, because a curry cannot
 # bind rules/build's `help` again, and its help would still ask for `sdk`.
 HELP=<<END
-Build a Connect IQ app with monkeyc against the SDK this caos-garmin commit pins (Connect IQ SDK 9.3.1): <name>.prg for one device (device), or the store package <name>.iq for every product in the manifest (no device). Returns the package, build.log and timings.txt. Secrets (README.md, "Secrets"): the developer key is developer-key-base64= in a secret granted to the tool; device files are downloaded with garmin-username= and garmin-password= (or sdk-manager-token-base64=) from one. For another SDK, use rules/sdk and rules/build.
+Build a Connect IQ app with monkeyc against the SDK this caos-garmin commit pins (Connect IQ SDK 9.3.1 and the device files packed with it, sdks/connectiq-9.3.1-SNAPSHOT): <name>.prg for one device (device), or the store package <name>.iq for every product in the manifest (no device). Returns the package, build.log, timings.txt and sdk-versions.txt. Secrets (README.md, "Secrets"): the developer key is developer-key-base64= in a secret granted to the tool. For another SDK, use rules/build.
 @param [project] The Connect IQ project: the directory holding the manifest and the .jungle file(s), whole. Required, unless an app's curry of this rule binds it (README.md).
 @param {string} [manifest] The manifest, relative to project (default manifest.xml).
 @param {string} [jungle] The .jungle file(s) for monkeyc -f, relative to project, separated by ; (default monkey.jungle).
 @param {string} [app-id] Build the app under this id instead of the manifest's (32 hex digits), e.g. a store beta, which Garmin requires to have an id of its own.
 @param {string} [name] The package's file name without extension (default app).
 @param [key] The developer key (RSA, PKCS#8 DER) as an ordinary arg instead of a granted secret. Anyone who can read the request can read it: test keys only.
-@param [devices] Device files as an ordinary arg instead of downloading them with a granted Garmin account: a tree holding Devices/<device>/ (as ~/.Garmin/ConnectIQ does).
 @param {string} [device] Build a .prg for this device (e.g. fr965), to sideload. Without it, build the .iq for the store.
 END
-SDK=run --base:@=DEEP-DEPS/sdk --version=9.3.1 --manager-version=0.8.4
-curry --base:@=DEEP-DEPS/garmin --worker1:@=DEEP-DEPS/build.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --sdk=$SDK --help=$HELP
+curry --base:@=DEEP-DEPS/garmin --worker1:@=DEEP-DEPS/build.sh --garmin-lib:@=DEEP-DEPS/garmin.sh --sdk:@=DEEP-DEPS/sdk --help=$HELP

@@ -1,7 +1,7 @@
 # (format `<path> <name>`) The image, rules/publish's script, what the rules
-# share, the store client, and rules/sdk itself.
+# share, the store client, and the pinned SDK.
 ../../images/garmin garmin
 ../publish/publish.sh publish.sh
 ../lib/garmin.sh garmin.sh
 ../lib/ciq_store.py ciq_store.py
-../sdk sdk
+../../sdks/connectiq-9.3.1-SNAPSHOT sdk

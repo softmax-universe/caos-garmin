@@ -5,8 +5,8 @@
   # upload, and the shell tools the rule scripts use. A script worker: /worker
   # runs the `worker1` script a rule curries on.
   #
-  # The SDK itself, and connect-iq-sdk-manager (which fetches device files),
-  # are downloaded by rules/sdk, not built into the image. Both ship prebuilt
+  # The SDK and the device files are not in the image: they are one tarball
+  # pinned by hash (sdks/), unpacked by each run. The SDK ships prebuilt
   # generic-Linux binaries, so the image provides the usual /lib64 loader, as
   # nix-ld would on NixOS.
   #
@@ -20,7 +20,7 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
 
-      # What the SDK's and the SDK manager's prebuilt binaries may link.
+      # What the SDK's prebuilt binaries may link.
       libs = pkgs.lib.makeLibraryPath (with pkgs; [ stdenv.cc.cc.lib zlib ]);
 
       # monkeyc rasterizes resources (SVG, text) with Java2D, which needs
@@ -53,6 +53,7 @@
           pkgs.gawk
           pkgs.gnutar
           pkgs.gzip
+          pkgs.xz
           pkgs.unzip
           pkgs.which
           pkgs.file

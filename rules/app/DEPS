@@ -1,6 +1,6 @@
-# (format `<path> <name>`) The image, rules/build's script and what the rules
-# share, and rules/sdk itself.
+# (format `<path> <name>`) The image, rules/build's script, what the rules
+# share, and the pinned SDK.
 ../../images/garmin garmin
 ../build/build.sh build.sh
 ../lib/garmin.sh garmin.sh
-../sdk sdk
+../../sdks/connectiq-9.3.1-SNAPSHOT sdk
